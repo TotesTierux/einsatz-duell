@@ -260,6 +260,7 @@
       <div class="row">
         <button class="small green" onclick="Account.syncNow()">☁️ Jetzt sichern</button>
         <button class="small blue" onclick="Account.loadNow()">⬇ Vom Konto laden</button>
+        <button class="small ghost" onclick="Account.restoreMenu()">🕘 Sicherungen</button>
         <button class="small red" onclick="Account.doLogout()">Abmelden</button>
       </div>
       <div class="row"><button class="small" style="opacity:.75" onclick="Account.deleteAccount()">🗑 Konto löschen</button></div>

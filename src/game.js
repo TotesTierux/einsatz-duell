@@ -3210,7 +3210,7 @@ const Account = {
     const j = await this.call(this.idt()+"signUp?key="+FIREBASE.apiKey, {email, password:pw, returnSecureToken:true});
     this.setSession(j); Store.set("nick", nick);
     // Konto steht – ein Fehler beim Cloud-Speichern soll den Login nicht blockieren
-    try{ await this.pushNow(); return "ok"; }catch(e){ this.lastSyncError=e.message; return "nosync"; }
+    try{ this._ready=true; await this.pushNow(true); return "ok"; }catch(e){ this.lastSyncError=e.message; return "nosync"; }
   },
   async login(email, pw){
     const j = await this.call(this.idt()+"signInWithPassword?key="+FIREBASE.apiKey, {email, password:pw, returnSecureToken:true});
@@ -3225,29 +3225,64 @@ const Account = {
   /* ---------- Cloud-Spielstand ---------- */
   docUrl(){ return `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users/${this.user.uid}`; },
   snapshot(){ return {coins:Player.coins, owned:Player.owned, prints:Player.prints, show:Player.show, progress:Player.progress, prog:Player.prog, trophies:Player.trophies||[], boost:Player.boost, packs:Player.packs, quests:Player.quests, cosmetics:Player.cosmetics, clues:Player.clues, secret:Player.secret, decks:Deck.lists, deckSets:Deck.sets, deckActive:Deck.active, nick:Store.get("nick","")}; },
-  async pushNow(){
+  /* Wie „groß“ ist ein Spielstand? (verschiedene Karten, Story-Fortschritt, Rang-XP) – zum Erkennen versehentlicher Überschreibungen */
+  score(d){ if(!d) return 0; const cards=Object.keys(d.owned||{}).length, story=Object.values(d.progress||{}).reduce((a,b)=>a+(+b||0),0);
+    const xp=Object.values(d.prog||{}).reduce((a,v)=>a+(+(v&&v.xp)||0),0); return cards*10+story*25+Math.floor(xp/200); },
+  summary(d){ return d?`${Object.keys(d.owned||{}).length} Karten · ${(d.coins||0).toLocaleString("de-DE")} Münzen · Story ${Object.values(d.progress||{}).reduce((a,b)=>a+(+b||0),0)} Kapitel`:"–"; },
+  /* Lokale Sicherungen (je Tag eine, die letzten 5) */
+  localBackup(){ try{ const day=todayISO(), L=Store.get("playerBak",[]); if(L.length&&L[0].day===day){ L[0].data=this.snapshot(); L[0].t=Date.now(); }
+      else L.unshift({day,t:Date.now(),data:this.snapshot()}); Store.set("playerBak",L.slice(0,5)); }catch(e){} },
+  async getDoc(t){
+    let r; try{ r=await fetch(this.docUrl(),{headers:{"Authorization":"Bearer "+t}}); }catch(e){ throw new Error("NETWORK"); }
+    if(r.status===404) return null;
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error((j.error&&(j.error.status||j.error.message))||("HTTP_"+r.status));
+    const F=j.fields||{}, P=x=>{ try{ return x&&x.stringValue?JSON.parse(x.stringValue):null; }catch(e){ return null; } };
+    return {data:P(F.data), updated:+(F.updated&&F.updated.integerValue||0), bak1:P(F.bak1), bak1At:+(F.bak1At&&F.bak1At.integerValue||0), bak2:P(F.bak2), bak2At:+(F.bak2At&&F.bak2At.integerValue||0), raw:F};
+  },
+  /* force: vom Spieler ausdrücklich gewollt (Sichern-Knopf, Registrierung) */
+  async pushNow(force){
     if(!this.enabled()||!this.loggedIn()) return;
+    if(!force && !this._ready) return this.scheduleSave();          // erst nach dem Abgleich beim Start hochladen
     const t = await this.token(), data=this.snapshot(), now=Date.now();
-    const body = {fields:{ nick:{stringValue:data.nick||""}, data:{stringValue:JSON.stringify(data)}, updated:{integerValue:String(now)} }};
-    let r; try{ r = await fetch(this.docUrl(),{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:JSON.stringify(body)}); }catch(e){ throw new Error("NETWORK"); }
+    const cur = await this.getDoc(t);
+    // Schutz: ein deutlich kleinerer Stand überschreibt nie automatisch einen größeren (z. B. frisches Gerät, gelöschte App-Daten)
+    if(!force && cur && cur.data && this.score(data) < this.score(cur.data)*0.8 - 20){ this.conflict(cur); throw new Error("CONFLICT"); }
+    const fields={ nick:{stringValue:data.nick||""}, data:{stringValue:JSON.stringify(data)}, updated:{integerValue:String(now)} };
+    // Tägliche Sicherung im Konto: der bisherige Stand wird bak1, der alte bak1 wird bak2
+    if(cur && cur.data && todayISO(new Date(cur.bak1At||0))!==todayISO()){
+      fields.bak1={stringValue:JSON.stringify(cur.data)}; fields.bak1At={integerValue:String(cur.updated||now)};
+      if(cur.bak1){ fields.bak2={stringValue:JSON.stringify(cur.bak1)}; fields.bak2At={integerValue:String(cur.bak1At||0)}; }
+    } else if(cur){ ["bak1","bak1At","bak2","bak2At"].forEach(k=>{ if(cur.raw[k]) fields[k]=cur.raw[k]; }); }
+    let r; try{ r = await fetch(this.docUrl(),{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:JSON.stringify({fields})}); }catch(e){ throw new Error("NETWORK"); }
     if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error((j.error&&(j.error.status||j.error.message))||("HTTP_"+r.status)); }
-    Store.set("syncedAt", now);
+    Store.set("syncedAt", now); this.localBackup();
+  },
+  /* Konflikt: Server-Stand ist größer als der auf diesem Gerät → Spieler entscheidet */
+  conflict(cur){
+    if(this._conflictShown) return; this._conflictShown=true;
+    UI.dialog(`⚠️ Zwei verschiedene Spielstände<br><small style="font-weight:400">Im Konto: <b>${this.summary(cur.data)}</b><br>Auf diesem Gerät: <b>${this.summary(this.snapshot())}</b><br>Welchen möchtest du behalten?</small>`,
+      [["☁️ Konto-Stand laden",async()=>{ this._conflictShown=false; await this.applyData(cur.data); Store.set("syncedAt",cur.updated); this._ready=true; toast("Spielstand vom Konto geladen"); },"green"],
+       ["📱 Diesen Stand behalten",async()=>{ this._conflictShown=false; try{ await this.pushNow(true); toast("Gerätestand gespeichert"); }catch(e){ toast(this.errText(e.message)); } },"ghost"]]);
   },
   /* Spielstand vom Konto laden. Beim Login: Cloud-Stand übernehmen, falls vorhanden – sonst lokalen hochladen */
   async pull(atLogin){
     const t = await this.token();
     let r; try{ r = await fetch(this.docUrl(),{headers:{"Authorization":"Bearer "+t}}); }catch(e){ throw new Error("NETWORK"); }
-    if(r.status===404){ await this.pushNow(); return "uploaded"; }
+    if(r.status===404){ await this.pushNow(true); return "uploaded"; }
     const j = await r.json().catch(()=>({}));
     if(!r.ok) throw new Error((j.error&&(j.error.status||j.error.message))||("HTTP_"+r.status));
-    const raw = j.fields&&j.fields.data&&j.fields.data.stringValue; if(!raw) { await this.pushNow(); return "uploaded"; }
+    const raw = j.fields&&j.fields.data&&j.fields.data.stringValue; if(!raw) { await this.pushNow(true); return "uploaded"; }
     const d = JSON.parse(raw);
+    await this.applyData(d); return "loaded";
+  },
+  async applyData(d){
+    this.localBackup();                                     // Gerätestand vorher sichern
     Player.coins=d.coins??Player.coins; Player.owned=d.owned||Player.owned; Player.progress=d.progress||Player.progress; Player.prog=d.prog||Player.prog; Player.trophies=d.trophies||Player.trophies||[]; Player.prints=d.prints||{}; Player.show=d.show||{}; Player.boost=d.boost||Player.boost||{}; Player.packs=d.packs||Player.packs; Player.quests=d.quests||Player.quests; Player.cosmetics=d.cosmetics||Player.cosmetics; Player.clues=d.clues||Player.clues; Player.secret=d.secret||Player.secret; setTimeout(()=>Cosmetic.apply(),0); Player.syncPrints();
     if(d.deckSets){ Object.keys(FACTIONS).forEach(f=>{ if(Array.isArray(d.deckSets[f])) Deck.sets[f]=d.deckSets[f]; }); if(d.deckActive) Deck.active={...Deck.active,...d.deckActive}; Deck.prune(); }
     else if(d.decks){ Deck.lists=d.decks; Deck.prune(); }
     if(d.nick) Store.set("nick", d.nick);
     Prog.data(); Store.set("player",{coins:Player.coins,owned:Player.owned,prints:Player.prints,show:Player.show,progress:Player.progress,prog:Player.prog,trophies:Player.trophies||[],boost:Player.boost,packs:Player.packs,quests:Player.quests,cosmetics:Player.cosmetics,clues:Player.clues,secret:Player.secret}); Deck.save();
-    UI.coins(); UI.badges(); return "loaded";
+    UI.coins(); UI.badges(); this._ready=true;
   },
   /* nach jeder Änderung am Spielstand: verzögert hochladen */
   scheduleSave(){
@@ -3295,19 +3330,33 @@ const Account = {
     try{ await this.resetPassword(email); $("acMsg").textContent="📧 Wir haben dir eine E-Mail zum Zurücksetzen geschickt."; }
     catch(e){ $("acMsg").textContent="⚠️ "+this.errText(e.message); }
   },
-  async syncNow(){ try{ await this.pushNow(); this.lastSyncError=null; toast("Spielstand gesichert"); this.render(); }catch(e){ this.lastSyncError=e.message; toast(this.errText(e.message)); this.render(); } },
+  async syncNow(){ try{ await this.pushNow(true); this.lastSyncError=null; toast("Spielstand gesichert"); this.render(); }catch(e){ this.lastSyncError=e.message; toast(this.errText(e.message)); this.render(); } },
   async loadNow(){ if(!await UI.ask("Spielstand vom Konto laden? Der Stand auf diesem Gerät wird ersetzt.")) return;
     try{ await this.pull(); toast("Spielstand geladen"); this.render(); }catch(e){ toast(this.errText(e.message)); } },
   /* Beim Start: neuerer Stand gewinnt (anderes Gerät → laden, sonst hochladen) */
   async syncOnStart(){
     if(!this.enabled()||!this.loggedIn()) return;
     try{
-      const t=await this.token(); const r=await fetch(this.docUrl(),{headers:{"Authorization":"Bearer "+t}});
-      if(r.status===404) return this.pushNow();
-      const j=await r.json(); const cloud=+(j.fields&&j.fields.updated&&j.fields.updated.integerValue||0), local=+Store.get("syncedAt",0);
-      if(cloud>local+1000){ await this.pull(); Store.set("syncedAt",cloud); toast("Spielstand vom Konto geladen"); if(UI.current==="home") UI.badges(); }
-      else await this.pushNow();
-    }catch(e){ console.warn("Sync:",e.message); }
+      const t=await this.token(); const cur=await this.getDoc(t);
+      if(!cur||!cur.data){ this._ready=true; return this.pushNow(true); }
+      const local=+Store.get("syncedAt",0);
+      if(cur.updated>local+1000){ await this.applyData(cur.data); Store.set("syncedAt",cur.updated); toast("Spielstand vom Konto geladen"); if(UI.current==="home") UI.badges(); }
+      else { this._ready=true; await this.pushNow(); }
+    }catch(e){ console.warn("Sync:",e.message); if(e.message!=="CONFLICT") setTimeout(()=>{ this._ready=true; },30000); }
+  },
+  /* ---------- Sicherungen wiederherstellen ---------- */
+  async restoreMenu(){
+    let cur=null; try{ cur=await this.getDoc(await this.token()); }catch(e){}
+    const opts=[];
+    if(cur&&cur.bak1) opts.push([`☁️ Konto-Sicherung ${new Date(cur.bak1At).toLocaleDateString("de-DE")}: ${this.summary(cur.bak1)}`, ()=>this.restore(cur.bak1),"blue"]);
+    if(cur&&cur.bak2) opts.push([`☁️ Konto-Sicherung ${new Date(cur.bak2At).toLocaleDateString("de-DE")}: ${this.summary(cur.bak2)}`, ()=>this.restore(cur.bak2),"blue"]);
+    Store.get("playerBak",[]).forEach(b=>opts.push([`📱 Gerät ${new Date(b.t).toLocaleDateString("de-DE")}: ${this.summary(b.data)}`, ()=>this.restore(b.data),"ghost"]));
+    if(!opts.length) return toast("Noch keine Sicherungen vorhanden");
+    UI.dialog(`🕘 Älteren Spielstand wiederherstellen<br><small style="font-weight:400">Jetzt: ${this.summary(this.snapshot())}</small>`, [...opts,["Abbrechen",null,"ghost"]]);
+  },
+  async restore(d){
+    if(!await UI.ask(`Diesen Stand wiederherstellen?\n${this.summary(d)}\nDer aktuelle Stand wird vorher gesichert.`)) return;
+    await this.applyData(d); try{ await this.pushNow(true); }catch(e){} toast("Spielstand wiederhergestellt");
   },
   async doLogout(){ if(!await UI.ask("Abmelden? Dein Spielstand bleibt im Konto gespeichert.")) return;
     try{ await this.pushNow(); }catch(e){} this.logout(); this.render(); toast("Abgemeldet"); },
@@ -3350,6 +3399,7 @@ setTimeout(()=>{ try{
 }catch(e){ console.error(e); } },1800);
 // Konto: beim ersten Start anmelden/registrieren anbieten, sonst Spielstand abgleichen
 if(Account.enabled()){
+  Account.localBackup();                                   // Gerätestand beim Start sichern (für „Sicherungen“)
   if(Account.loggedIn()) Account.syncOnStart();
   else if(!Store.get("skipLogin",false)) setTimeout(()=>UI.show("account"),300);
 }
