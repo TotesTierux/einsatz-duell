@@ -467,3 +467,70 @@ const Social = {
     if(UI.current==="social"&&this.tab==="clan") this.render();
   },
 };
+
+/* ============================ GESCHENKE (Admin → Spieler) ============================
+   RTDB gifts/{uid}/{gid}: {coins, packs:{id:n}, cards:[{id,p,n}], msg, from, t}
+   Admin legt an, der Spieler holt es beim nächsten Start automatisch ab (und löscht es). */
+const Gifts = {
+  async claim(){
+    if(!Cloud.enabled()) return;
+    try{
+      const me=await Cloud.uid(); if(!me) return;
+      const d=await Cloud.req("gifts/"+me); if(!d) return;
+      const done=Store.get("giftsDone",{});
+      for(const [gid,g] of Object.entries(d)){
+        if(!done[gid]){
+          const lines=[];
+          if(g.coins>0){ Player.coins+=g.coins; lines.push(`🪙 ${(+g.coins).toLocaleString("de-DE")} Münzen`); }
+          Object.entries(g.packs||{}).forEach(([id,n])=>{ const p=PACKS.find(x=>x.id===id); if(p&&n>0){ Player.packs=Player.packs||{}; Player.packs[id]=(Player.packs[id]||0)+n; lines.push(`${p.icon} ${n}× ${p.name}`); } });
+          (g.cards||[]).forEach(x=>{ const c=DB.byId(x.id); if(c){ Player.add(x.id,x.n||1,PRINT[x.p]?x.p:"C"); lines.push(`🃏 ${x.n||1}× ${c.name}${x.p&&x.p!=="C"?` (${PRINT[x.p].name})`:""}`); } });
+          Player.syncPrints(); Player.save(); done[gid]=Date.now(); Store.set("giftsDone",done);
+          if(lines.length) setTimeout(()=>UI.dialog(`🎁 Geschenk ${g.from?`von ${esc(g.from)}`:""}!<br>${g.msg?`<small style="font-weight:400">„${esc(g.msg)}“</small><br>`:""}<small style="font-weight:400">${lines.map(esc).join("<br>")}</small>`,[["Danke!",()=>{ UI.coins(); if(UI.current==="home") UI.badges(); },"green"]]),1500);
+        }
+        await Cloud.req(`gifts/${me}/${gid}`,"DELETE").catch(()=>{});
+      }
+    }catch(e){ console.warn("Geschenke:",e.message); }
+  },
+  /* ---------- Admin ---------- */
+  target:null, cards:[], list:null,
+  async render(){
+    const el=$("admGifts"); if(!el) return;
+    if(!Cloud.enabled()){ el.innerHTML=`<p class="muted">Braucht den Spielserver.</p>`; return; }
+    if(!this.list){ el.innerHTML=`<p class="muted">Lade Spieler …</p>`;
+      const d=await Cloud.req("profiles").catch(e=>{ el.innerHTML=`<p class="muted">⚠️ ${esc(e.message)}</p>`; return null; }); if(!d) return;
+      this.list=Object.entries(d).map(([uid,p])=>({uid,...p})).filter(p=>p.nick&&p.nick!=="Spieler").sort((a,b)=>(b.reg?1:0)-(a.reg?1:0)||(b.seen||0)-(a.seen||0)); }
+    const q=(this.q||"").toLowerCase(), L=this.list.filter(p=>!q||p.nick.toLowerCase().includes(q)).slice(0,30);
+    const t=this.target;
+    el.innerHTML=`
+    <div class="panel"><h3 class="qh">🎁 Geschenk senden</h3>
+      <p class="muted" style="margin-top:0">Der Spieler bekommt es beim nächsten Öffnen der App automatisch, mit Nachricht.</p>
+      <label>1. Spieler</label>
+      ${t?`<div class="sorow"><b>${esc(t.nick)}</b>${t.reg?"":` <small class="muted">(Gast)</small>`}<small class="muted"> · zuletzt ${t.seen?new Date(t.seen).toLocaleDateString("de-DE"):"?"}</small><span class="sp"></span><button class="small ghost" id="gfReset">ändern</button></div>`
+        :`<input id="gfFind" placeholder="Name suchen …" value="${esc(this.q||"")}"><div>${L.map(p=>`<div class="sorow"><b>${esc(p.nick)}</b>${p.reg?"":` <small class="muted">(Gast)</small>`}<small class="muted"> · ${p.seen?new Date(p.seen).toLocaleDateString("de-DE"):""}</small><span class="sp"></span><button class="small blue" data-pick="${p.uid}">Wählen</button></div>`).join("")||`<p class="muted">Niemand gefunden.</p>`}</div>`}
+      <label>2. Münzen</label><input id="gfCoins" type="number" min="0" step="100" value="${this.coins||0}">
+      <label>3. Booster</label><div class="gfpacks">${PACKS.map(p=>`<span>${p.icon} ${esc(p.name)} <input type="number" min="0" max="50" data-pk="${p.id}" value="${(this.packs||{})[p.id]||0}"></span>`).join("")}</div>
+      <label>4. Karten</label>
+      <div class="row"><input id="gfCard" list="gfCardList" placeholder="Kartenname …" style="flex:2"><select id="gfPrint">${PRINTS.map(x=>`<option value="${x.k}">${x.name}</option>`).join("")}</select><button class="small green" id="gfAdd">＋</button></div>
+      <datalist id="gfCardList">${DB.cards.map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist>
+      <div>${this.cards.map((x,i)=>`<div class="sorow"><b>${x.n}× ${esc(DB.byId(x.id).name)}</b><small class="muted"> ${PRINT[x.p].name}</small><span class="sp"></span><button class="small ghost" data-rm="${i}">✕</button></div>`).join("")}</div>
+      <label>5. Nachricht (optional)</label><input id="gfMsg" maxlength="120" placeholder="z. B. Entschädigung für den verlorenen Spielstand" value="${esc(this.msg||"")}">
+      <button class="green" style="margin-top:10px" id="gfSend" ${t?"":"disabled"}>🎁 Senden</button>
+    </div>`;
+    const keep=()=>{ this.coins=+$("gfCoins").value||0; this.msg=$("gfMsg").value; this.packs={}; el.querySelectorAll("[data-pk]").forEach(i=>{ if(+i.value>0) this.packs[i.dataset.pk]=+i.value; }); };
+    const f=$("gfFind"); if(f){ f.oninput=()=>{ keep(); this.q=f.value; this.render().then(()=>{ const g=$("gfFind"); g.focus(); g.setSelectionRange(g.value.length,g.value.length); }); }; }
+    el.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ keep(); this.target=this.list.find(p=>p.uid===b.dataset.pick); this.render(); });
+    const r=$("gfReset"); if(r) r.onclick=()=>{ keep(); this.target=null; this.render(); };
+    $("gfAdd").onclick=()=>{ keep(); const n=$("gfCard").value.trim().toLowerCase(), c=DB.cards.find(x=>x.name.toLowerCase()===n)||DB.cards.find(x=>x.name.toLowerCase().includes(n));
+      if(!n||!c) return toast("Karte nicht gefunden"); const p=$("gfPrint").value, ex=this.cards.find(x=>x.id===c.id&&x.p===p); if(ex) ex.n++; else this.cards.push({id:c.id,p,n:1}); this.render(); };
+    el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ keep(); this.cards.splice(+b.dataset.rm,1); this.render(); });
+    $("gfSend").onclick=()=>{ keep(); this.send(); };
+  },
+  async send(){
+    const t=this.target; if(!t) return toast("Erst einen Spieler wählen");
+    const g={coins:this.coins||0, packs:this.packs||{}, cards:this.cards, msg:(this.msg||"").slice(0,120), from:"dem Admin", t:{".sv":"timestamp"}};
+    if(!g.coins && !Object.keys(g.packs).length && !g.cards.length) return toast("Das Geschenk ist leer");
+    if(!await UI.ask(`Geschenk an ${t.nick} senden?`)) return;
+    try{ await Cloud.req(`gifts/${t.uid}/g${Date.now().toString(36)}`,"PUT",g); toast(`🎁 Geschenk an ${t.nick} gesendet`); this.cards=[]; this.coins=0; this.packs={}; this.msg=""; this.target=null; this.render(); }
+    catch(e){ toast(/401|403/.test(e.message)?"Keine Berechtigung – Regel für „gifts“ fehlt oder du bist nicht als Admin eingetragen":"Fehler: "+e.message); }
+  },
+};

@@ -874,7 +874,8 @@ const Admin = {
     $("admTabs").querySelectorAll("span").forEach(s=>s.classList.toggle("on",s.dataset.t===t));
     $("admCards").style.display=t==="cards"?"":"none"; $("admStory").style.display=t==="story"?"":"none"; $("admPlayer").style.display=t==="player"?"":"none";
     $("admNew").style.display=t==="cards"?"":"none";
-    $("admAnalysis").style.display=t==="analysis"?"":"none";
+    $("admAnalysis").style.display=t==="analysis"?"":"none"; $("admGifts").style.display=t==="gifts"?"":"none";
+    if(t==="gifts"){ Gifts.list=null; Gifts.render(); }
     if(t==="cards") this.renderList(); if(t==="story") StoryEd.renderList(); if(t==="player") this.renderPlayer(); if(t==="analysis") Analysis.load();
   },
   renderList(){
@@ -3382,7 +3383,7 @@ $("colType").innerHTML=filterOptions(); $("admType").innerHTML=filterOptions();
 $("admTabs").querySelectorAll("span").forEach(s=>s.onclick=()=>Admin.tab(s.dataset.t));
 DB.load(); Player.load(); Story.load(); Deck.load(); UI.coins(); Account.load(); Prog.data(); UI.badges();
 setTimeout(()=>CardStats.send(),4000);
-setTimeout(()=>{ if(typeof Social!=="undefined") Social.start().then(()=>Social.loadInvites(true)).then(()=>Social.loadReqs()).then(()=>{ Social.flush(); UI.badges(); }); },2500);   // liegengebliebene Statistik-Meldungen nachschicken
+setTimeout(()=>{ if(typeof Social!=="undefined") Social.start().then(()=>Gifts.claim()).then(()=>Social.loadInvites(true)).then(()=>Social.loadReqs()).then(()=>{ Social.flush(); UI.badges(); }); },2500);   // liegengebliebene Statistik-Meldungen nachschicken
 /* Neuerscheinungen ankündigen (wöchentliche Karten, monatliche Story) */
 setTimeout(()=>{ try{
   const seen=Store.get("seenRelease","2026-11-22"), today=todayISO();

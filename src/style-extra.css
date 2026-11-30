@@ -168,3 +168,7 @@ body.bt-all #duel{background:radial-gradient(circle at 20% 15%,#3fa9ff44 0 8%,#0
 .clues b{font-size:18px}.clues small{font-size:11px;opacity:.8}
 #storyTabs span.secret{background:linear-gradient(135deg,#3a2a12,#7a5a1a);color:#ffe08a;border-color:#ffd23f}
 #storyTabs span.secret.on{background:linear-gradient(135deg,#ffd23f,#ff9d2e);color:#1b1035}
+
+.gfpacks{display:flex;flex-direction:column;gap:4px}
+.gfpacks span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.gfpacks input{width:70px}
