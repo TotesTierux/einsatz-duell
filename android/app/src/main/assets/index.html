@@ -3084,17 +3084,17 @@ const EFFECTS = {
   summon_burn:       {types:CH, group:"Beim Ausspielen", label:"Schaden",                       text:"Beim Ausspielen: Gegner verliert {v} LP.", val:true},
   summon_heal:       {types:CH, group:"Beim Ausspielen", label:"LP erhalten",                   text:"Beim Ausspielen: Du erhältst {v} LP.", val:true},
   summon_draw:       {types:CH, group:"Beim Ausspielen", label:"Karten ziehen",                 text:"Beim Ausspielen: Ziehe {v} Karte(n).", val:true},
-  summon_weaken:     {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner schwächen",    text:"Beim Ausspielen: Der stärkste gegnerische Charakter verliert {v} ATK.", val:true},
+  summon_weaken:     {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner schwächen",    text:"Beim Ausspielen: Der stärkste offene gegnerische Charakter verliert {v} ATK.", val:true},
   summon_destroy_st: {types:CH, group:"Beim Ausspielen", label:"Verdeckte Karte entfernen",     text:"Beim Ausspielen: Entferne eine verdeckte Karte des Gegners.", val:false},
-  summon_destroy_weak:{types:CH, group:"Beim Ausspielen", label:"Schwächsten Gegner ausschalten", text:"Beim Ausspielen: Der schwächste gegnerische Charakter scheidet aus, wenn seine ATK niedriger ist.", val:false},
-  summon_bounce:     {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner verweisen",    text:"Beim Ausspielen: Der stärkste gegnerische Charakter muss zurück auf die Hand.", val:false},
+  summon_destroy_weak:{types:CH, group:"Beim Ausspielen", label:"Schwächsten Gegner ausschalten", text:"Beim Ausspielen: Der schwächste offene gegnerische Charakter scheidet aus, wenn seine ATK niedriger ist.", val:false},
+  summon_bounce:     {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner verweisen",    text:"Beim Ausspielen: Der stärkste offene gegnerische Charakter muss zurück auf die Hand.", val:false},
   summon_boost_all:  {types:CH, group:"Beim Ausspielen", label:"Team verstärken",               text:"Beim Ausspielen: Alle anderen eigenen Charaktere erhalten {v} ATK.", val:true},
   summon_revive:     {types:CH, group:"Beim Ausspielen", label:"Kollegen zurückholen",          text:"Beim Ausspielen: Hole deinen stärksten ausgeschiedenen Charakter auf die Hand.", val:false},
   summon_discard:    {types:CH, group:"Beim Ausspielen", label:"Handkarte abnehmen",            text:"Beim Ausspielen: Der Gegner legt {v} zufällige Handkarte(n) ab.", val:true},
   summon_mill:       {types:CH, group:"Beim Ausspielen", label:"Deck lichten",                  text:"Beim Ausspielen: Der Gegner legt die obersten {v} Karten seines Decks ab.", val:true},
   summon_flip_all:   {types:CH, group:"Beim Ausspielen", label:"Alles aufdecken",               text:"Beim Ausspielen: Alle verdeckten gegnerischen Charaktere werden aufgedeckt.", val:false},
-  summon_lock:       {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner festhalten",   text:"Beim Ausspielen: Der stärkste gegnerische Charakter kann im nächsten Zug nicht angreifen.", val:false},
-  summon_steal:      {types:CH, group:"Beim Ausspielen", label:"Gegner überlaufen lassen",      text:"Beim Ausspielen: Übernimm den schwächsten gegnerischen Charakter (höchstens {v} ATK).", val:true},
+  summon_lock:       {types:CH, group:"Beim Ausspielen", label:"Stärksten Gegner festhalten",   text:"Beim Ausspielen: Der stärkste offene gegnerische Charakter kann im nächsten Zug nicht angreifen.", val:false},
+  summon_steal:      {types:CH, group:"Beim Ausspielen", label:"Gegner überlaufen lassen",      text:"Beim Ausspielen: Übernimm den schwächsten offenen gegnerischen Charakter (höchstens {v} ATK).", val:true},
   // ---------- Charaktere: dauerhaft ----------
   pierce:            {types:CH, group:"Dauerhaft", label:"Durchschlag",                        text:"Besiegt er einen Charakter in VER, verliert der Gegner die Differenz als LP.", val:false},
   double_attack:     {types:CH, group:"Dauerhaft", label:"Doppelangriff",                      text:"Kann zweimal pro Zug angreifen.", val:false},
@@ -3117,16 +3117,16 @@ const EFFECTS = {
   draw:          {types:["spell"], group:"Maßnahme", label:"Karten ziehen",                  text:"Ziehe {v} Karte(n).", val:true},
   boost:         {types:["spell"], group:"Maßnahme", label:"ATK verstärken (1)",             text:"Ein eigener Charakter erhält dauerhaft {v} ATK.", val:true},
   boost_all:     {types:["spell"], group:"Maßnahme", label:"ATK verstärken (alle)",          text:"Alle eigenen Charaktere erhalten {v} ATK.", val:true},
-  weaken:        {types:["spell"], group:"Maßnahme", label:"Gegner schwächen (1)",           text:"Der stärkste gegnerische Charakter verliert {v} ATK.", val:true},
+  weaken:        {types:["spell"], group:"Maßnahme", label:"Gegner schwächen (1)",           text:"Der stärkste offene gegnerische Charakter verliert {v} ATK.", val:true},
   weaken_all:    {types:["spell"], group:"Maßnahme", label:"Gegner schwächen (alle)",        text:"Alle gegnerischen Charaktere verlieren {v} ATK.", val:true},
-  destroy_best:  {types:["spell"], group:"Maßnahme", label:"Stärksten Gegner ausschalten",   text:"Der gegnerische Charakter mit der höchsten ATK scheidet aus.", val:false},
-  destroy_weak:  {types:["spell"], group:"Maßnahme", label:"Schwächsten Gegner ausschalten", text:"Der gegnerische Charakter mit der niedrigsten ATK scheidet aus.", val:false},
+  destroy_best:  {types:["spell"], group:"Maßnahme", label:"Stärksten Gegner ausschalten",   text:"Der offene gegnerische Charakter mit der höchsten ATK scheidet aus.", val:false},
+  destroy_weak:  {types:["spell"], group:"Maßnahme", label:"Schwächsten Gegner ausschalten", text:"Der offene gegnerische Charakter mit der niedrigsten ATK scheidet aus.", val:false},
   destroy_level: {types:["spell"], group:"Maßnahme", label:"Razzia (bis Stufe X)",           text:"Alle gegnerischen Charaktere bis Stufe {v} scheiden aus.", val:true},
   destroy_st:    {types:["spell"], group:"Maßnahme", label:"Verdeckte Karte entfernen",      text:"Entferne eine verdeckte Maßnahme/Reaktion des Gegners.", val:false},
   destroy_all_st:{types:["spell"], group:"Maßnahme", label:"Alle verdeckten Karten entfernen", text:"Entferne alle verdeckten Karten des Gegners.", val:false},
   destroy_all:   {types:["spell"], group:"Maßnahme", label:"Alle Charaktere ausschalten",    text:"Alle Charaktere auf dem Spielfeld scheiden aus.", val:false},
-  bounce:        {types:["spell"], group:"Maßnahme", label:"Gegner vom Feld verweisen",      text:"Der stärkste gegnerische Charakter muss das Feld verlassen (zurück auf die Hand).", val:false},
-  steal:         {types:["spell"], group:"Maßnahme", label:"Gegner übernehmen",              text:"Übernimm den schwächsten gegnerischen Charakter (höchstens {v} ATK).", val:true},
+  bounce:        {types:["spell"], group:"Maßnahme", label:"Gegner vom Feld verweisen",      text:"Der stärkste offene gegnerische Charakter muss das Feld verlassen (zurück auf die Hand).", val:false},
+  steal:         {types:["spell"], group:"Maßnahme", label:"Gegner übernehmen",              text:"Übernimm den schwächsten offenen gegnerischen Charakter (höchstens {v} ATK).", val:true},
   lock_all:      {types:["spell"], group:"Maßnahme", label:"Alle festhalten",                text:"Gegnerische Charaktere können im nächsten Zug nicht angreifen.", val:false},
   def_mode:      {types:["spell"], group:"Maßnahme", label:"Hände hoch! (alle in VER)",      text:"Alle gegnerischen Charaktere werden offen in Verteidigungsposition gezwungen.", val:false},
   reset_atk:     {types:["spell"], group:"Maßnahme", label:"Lage beruhigen (ATK zurücksetzen)", text:"Alle Charaktere auf dem Feld erhalten ihre ursprüngliche ATK zurück.", val:false},
@@ -3175,7 +3175,7 @@ const EFFECTS = {
   cel_comet:        {types:CH, group:"Celestial", label:"✨ Verfolgungsjagd",  text:"Beim Ausspielen: Gegner verliert LP = halbe ATK dieser Karte.", val:false},
   cel_starshield:   {types:CH, group:"Celestial", label:"✨ Ballistischer Schild",     text:"Scheidet im Kampf nie aus (der Kampfschaden zählt trotzdem).", val:false},
   cel_blackhole:    {types:CH, group:"Celestial", label:"✨ Bandenkrieg",    text:"Beim Ausspielen: Alle anderen Charaktere scheiden aus, je +300 ATK.", val:false},
-  cel_eclipse:      {types:CH, group:"Celestial", label:"✨ Bestechung",        text:"Beim Ausspielen: Übernimm den stärksten gegnerischen Charakter.", val:false},
+  cel_eclipse:      {types:CH, group:"Celestial", label:"✨ Bestechung",        text:"Beim Ausspielen: Übernimm den stärksten offenen gegnerischen Charakter.", val:false},
   cel_meteor:       {types:CH, group:"Celestial", label:"✨ Sprengfallen", text:"Zugbeginn: Eine Sprengfalle trifft einen Gegner: −400 ATK, bei 0 scheidet er aus.", val:false},
   cel_orbit:        {types:CH, group:"Celestial", label:"✨ Ausbruch",        text:"Scheidet er aus, kehrt er im nächsten Zug zurück (1× pro Duell).", val:false},
   cel_timeloop:     {types:CH, group:"Celestial", label:"✨ Einbruchsserie",      text:"Besiegt er einen Charakter, darf er noch einmal angreifen.", val:false},
@@ -4549,10 +4549,11 @@ const Duel = {
   setCount(p){ return p.st.filter(Boolean).length; },
   strongest(p){ let best=-1,bi=-1; p.mz.forEach((m,i)=>{ if(m&&m.atk>best){best=m.atk;bi=i} }); return bi; },
   isImmune(m){ return m && !m.faceDown && m.card.effect==="immune"; },
-  /* Ziel für Effekte des Gegners (Immunität beachten): kind = "strong" | "weak" */
+  /* Ziel für Effekte gegen den Gegner (Immunität beachten, verdeckte Charaktere ausgenommen): kind = "strong" | "weak" */
   target(o, kind){
     let bi=-1, bv=null;
-    o.mz.forEach((m,i)=>{ if(!m||this.isImmune(m)) return; if(bv===null||(kind==="weak"?m.atk<bv:m.atk>bv)){bv=m.atk;bi=i} });
+    // Verdeckte Charaktere sind unbekannt – „stärkster/schwächster“ zählt nur offen liegende Karten
+    o.mz.forEach((m,i)=>{ if(!m||m.faceDown||this.isImmune(m)) return; if(bv===null||(kind==="weak"?m.atk<bv:m.atk>bv)){bv=m.atk;bi=i} });
     return bi;
   },
   maxAttacks(m){ return m.card.effect==="double_attack"&&!m.faceDown?2:1; },
