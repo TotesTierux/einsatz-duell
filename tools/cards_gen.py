@@ -335,6 +335,21 @@ v618|Inkasso-Ede|bande|5|1800|1600|R|hand_burn|100|💰
 v619|Akten verschwinden lassen|spell|Trick||R|recover_spell|0|🗂️
 v620|Hinterhof-Falle|trap|Trick||N|trap_ambush|0|🏚️
 """),
+ ("2026-12-21", """
+p621|Paketfahnderin Stollmann|kripo|4|1600|1300|R|summon_discard|1|📦
+p622|Heiligabend-Wache Hauptmeisterin Hilde|streife|3|1100|1500|N|turn_heal|200|🕯️
+p623|Reiterstaffel-Pferd Glöckchen|bepo|4|1500|1400|N|summon_team_draw|2|🐴
+""", """
+p624|Besinnliche Gefährderansprache|spell|SOG|SOG|N|heal_per_monster|400|🕊️
+p625|Paketfalle mit GPS-Sender|trap|StPO|§ 100h StPO|R|trap_ambush|0|🛰️
+""", """
+v621|Paketdieb Päckchen-Paul|dieb|3|1200|900|N|summon_draw|1|📦
+v622|Tannenbaum-Klauer Fichtner|dieb|4|1500|1200|N|pierce|0|🎄
+v623|Falscher Paketbote Knut|betrug|4|1300|1400|R|lifelink|0|📬
+""", """
+v624|Gefälschte Paketbenachrichtigung|spell|Trick||N|search_monster|0|📨
+v625|Geschenkpapier-Tarnung|trap|Trick||R|trap_freeze|500|🎁
+"""),
 ]
 
 # Feinabstimmung nach der Balance-Simulation (überschreibt Werte einzelner Karten)
