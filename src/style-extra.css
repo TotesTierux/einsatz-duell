@@ -172,3 +172,34 @@ body.bt-all #duel{background:radial-gradient(circle at 20% 15%,#3fa9ff44 0 8%,#0
 .gfpacks{display:flex;flex-direction:column;gap:4px}
 .gfpacks span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
 .gfpacks input{width:70px}
+/* ---------- Revierkampf ---------- */
+button.orange{background:var(--orange)}
+.turfhead{display:flex;flex-direction:column;gap:6px}
+.turfscore{display:flex;align-items:center;justify-content:center;gap:14px;font-family:var(--comic);font-size:30px;letter-spacing:1px}
+.turfscore .tp{color:var(--blue);-webkit-text-stroke:1px var(--ink)} .turfscore .tv{color:var(--red);-webkit-text-stroke:1px var(--ink)}
+.turfscore .muted{font-size:14px;font-family:var(--body)}
+.turfmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.turfmap .tt{position:relative;border:3px solid var(--ink);border-radius:12px;padding:8px 4px 6px;text-align:center;color:var(--ink);box-shadow:3px 3px 0 var(--ink);
+  min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.turfmap .tt b{font-size:13px;overflow-wrap:anywhere;hyphens:auto}
+.turfmap .tt small{font-size:11px;font-weight:700;opacity:.85}
+.turfmap .ti{font-size:26px;line-height:1}
+.turfmap .o-polizei{background:linear-gradient(160deg,#d8ecff,#7cc0ff)}
+.turfmap .o-verbrecher{background:linear-gradient(160deg,#ffd6d6,#ff8a8a)}
+.turfmap .o-none{background:linear-gradient(160deg,#eee,#bdbdbd)}
+.turfmap .tt.hot{cursor:pointer;border-color:var(--yellow);box-shadow:0 0 0 2px var(--ink),0 0 12px 2px rgba(255,210,63,.7);animation:turfHot 2s ease-in-out infinite}
+.turfmap .tt.pick{outline:3px dashed var(--ink);outline-offset:-7px}
+@keyframes turfHot{50%{box-shadow:0 0 0 2px var(--ink),0 0 20px 5px rgba(255,210,63,.9)}}
+.turfmap .tbar{width:90%;height:9px;border:2px solid var(--ink);border-radius:6px;background:var(--red);overflow:hidden;margin-top:3px}
+.turfmap .tbar i{display:block;height:100%;background:var(--blue)}
+.turfmap .tsc{font-size:10px!important}
+.turfmap .tme{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--yellow);border:2px solid var(--ink);border-radius:8px;
+  font-size:9px;font-weight:900;padding:0 5px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.turfmap .tt.hot{animation:none}}
+/* ---------- Asservatenkammer ---------- */
+.vaulthead{display:flex;gap:12px;align-items:center}
+.vaulthead .vbm{font-family:var(--comic);font-size:34px;color:var(--yellow);-webkit-text-stroke:1px var(--ink);white-space:nowrap}
+.vmiss{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vmiss span{font-size:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;cursor:pointer}
+.vmiss span.can{border-color:var(--green);box-shadow:0 0 6px rgba(61,220,132,.5)}
+.vmiss span i{font-style:normal;opacity:.75;margin-left:2px}

@@ -152,6 +152,10 @@
       <button class="ghost" id="btnSocial" onclick="UI.show('social')">👥 Freunde &amp; Orga</button>
     </div>
     <div class="two">
+      <button class="orange" id="btnTurf" onclick="UI.show('turf')">🗺️ Revierkampf</button>
+      <button class="ghost" id="btnVault" onclick="UI.show('vault')">🗄️ Asservaten</button>
+    </div>
+    <div class="two">
       <button class="green" onclick="UI.show('shop')">🛒 Shop</button>
       <button onclick="UI.show('deck')">🃏 Deck</button>
     </div>
@@ -171,6 +175,18 @@
 <section id="quests" class="screen">
   <div class="topbar"><button class="small ghost" onclick="UI.show('home')">◀</button><h2>Aufträge</h2></div>
   <div id="questMain"></div>
+</section>
+
+<!-- ================= REVIERKAMPF ================= -->
+<section id="turf" class="screen">
+  <div class="topbar"><button class="small ghost" onclick="UI.show('home')">◀</button><h2>Revierkampf</h2></div>
+  <div id="turfMain"></div>
+</section>
+
+<!-- ================= ASSERVATENKAMMER ================= -->
+<section id="vault" class="screen">
+  <div class="topbar"><button class="small ghost" onclick="UI.show('home')">◀</button><h2>Asservatenkammer</h2></div>
+  <div id="vaultMain"></div>
 </section>
 
 <!-- ================= FREUNDE & ORGANISATION ================= -->

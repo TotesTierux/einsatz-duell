@@ -48,6 +48,7 @@ const Rewards = {
     if(mode==="online"){ Quests.track("online_play"); if(won) Quests.track("online_win"); }
     if(typeof Social!=="undefined") Social.onResult(mode, won, extra);
     if(typeof Clues!=="undefined") Clues.drop(mode, won, extra);
+    if(typeof Turf!=="undefined") Turf.onResult(mode, won);
     let key=null;
     if(won) key = mode==="story"&&extra.hard?"story_hard":mode;
     const ch=key?DROP_CHANCE[key]:0;

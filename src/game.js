@@ -486,7 +486,7 @@ const Player = {
   /* angezeigte Stufe: selbst gewählt, sonst die beste */
   display(id){ const s=this.show[id]; return s&&this.printsOf(id)[s] ? s : this.bestPrint(id); },
   remove(id,pr="C",n=1){ const p=this.prints[id]; if(!p||!(p[pr]>=n)) return false; p[pr]-=n; if(!p[pr]) delete p[pr]; this.owned[id]-=n; if(this.owned[id]<=0){ delete this.owned[id]; delete this.prints[id]; delete this.show[id]; } return true; },
-  save(){ Store.set("player",{coins:this.coins,owned:this.owned,prints:this.prints,show:this.show,progress:this.progress,prog:this.prog,trophies:this.trophies||[],boost:this.boost,packs:this.packs,quests:this.quests,cosmetics:this.cosmetics,clues:this.clues,secret:this.secret}); UI.coins(); if(typeof Account!=="undefined") Account.scheduleSave(); },
+  save(){ Store.set("player",{coins:this.coins,owned:this.owned,prints:this.prints,show:this.show,progress:this.progress,prog:this.prog,trophies:this.trophies||[],boost:this.boost,packs:this.packs,quests:this.quests,cosmetics:this.cosmetics,clues:this.clues,secret:this.secret,endgame:this.endgame}); UI.coins(); if(typeof Account!=="undefined") Account.scheduleSave(); },
   has(id){ return this.owned[id]||0; },
   add(id,n=1,pr="C"){ this.owned[id]=(this.owned[id]||0)+n; const p=this.prints[id]||(this.prints[id]={}); p[pr]=(p[pr]||0)+n; },
   earn(n){ this.coins+=n; this.save(); if(n>0) toast(`+🪙${n}`); },
@@ -573,7 +573,7 @@ const Prog = {
     pl.skills=skills;
   },
   /* ---------- Kartenstufen ---------- */
-  collected(id){ return Player.has(id) + ((Player.boost&&Player.boost[id]&&Player.boost[id].used)||0); },
+  collected(id){ return Player.has(id) + ((Player.boost&&Player.boost[id]&&Player.boost[id].used)||0) + ((Player.endgame&&Player.endgame.scrapped&&Player.endgame.scrapped[id])||0); },
   cardLv(id){ const n=Player.has(id)?this.collected(id):0; let lv=0; CARD_LV.forEach((t,i)=>{ if(n>=t) lv=i+1; }); return lv; },
   nextAt(id){ const lv=this.cardLv(id); return lv<CARD_LV.length?CARD_LV[lv]:null; },
   /* Kopie einer Karte mit den Boni ihrer Kartenstufe */
@@ -741,6 +741,8 @@ const UI = {
     if(id==="profile") Prog.render();
     if(id==="tour") Tour.render();
     if(id==="quests") Quests.render();
+    if(id==="turf") Turf.open();
+    if(id==="vault") Vault.render();
     if(id==="shop") Cosmetic.render();
     if(id==="trade") Trade.render();
     if(id==="account") Account.render();
@@ -754,6 +756,8 @@ const UI = {
     const me=$("homeMe"); if(me) me.innerHTML=`${acc}👤 ${esc(nick)} · 👮${pp.lv} · 🦹${pv.lv}${sp?'<span class="dot"></span>':""}`;
     const b=$("btnProfile"); if(b) b.innerHTML=`⭐ Laufbahn${sp?` (${sp})`:""}`;
     const q=$("btnQuests"); if(q && typeof Quests!=="undefined"){ const n=Quests.claimable(); q.innerHTML=`📋 Aufträge${n?` <span class="qdot">${n}</span>`:""}`; }
+    const tb=$("btnTurf"); if(tb && typeof Turf!=="undefined"){ const n=Turf.pending()?1:0; tb.innerHTML=`🗺️ Revierkampf${n?' <span class="qdot">1</span>':""}`; }
+    const vb=$("btnVault"); if(vb && typeof Vault!=="undefined"){ const n=Vault.claimable(); vb.innerHTML=`🗄️ Asservaten${n?` <span class="qdot">${n}</span>`:""}`; }
     const so=$("btnSocial"); if(so && typeof Social!=="undefined"){ const n=Social.reqs.length+Social.invites.length+(Social.clanId?0:(Social.clanInvs||[]).length); so.innerHTML=`👥 Freunde &amp; Orga${n?` <span class="qdot">${n}</span>`:""}`; }
   },
   back(){ // Android-Zurück-Taste
@@ -817,7 +821,9 @@ const UI = {
   /* Karte in der Sammlung: Kartenstufe, Seltenheitsstufen und Anzeige wählen */
   cardInfo(id){
     const c=DB.byId(id), n=Player.has(id), lv=Prog.cardLv(id), nx=Prog.nextAt(id);
-    if(!n) return this.modal(c,[[c.akte?"🗂️ Geheimakten-Karte: nur als Belohnung der Geheimakten in der Story erhältlich":"Noch nicht in deiner Sammlung",null,"ghost"]]);
+    if(!n){ const acts=[[c.akte?"🗂️ Geheimakten-Karte: nur als Belohnung der Geheimakten in der Story erhältlich":"Noch nicht in deiner Sammlung",null,"ghost"]];
+      if(Vault.craftable(c)){ const k=Vault.cost(c); acts.push(Vault.bm()>=k?[`🗄️ Herstellen für ${k} Beweismittel`,()=>Vault.craft(id),"green"]:[`Herstellen: ${k} Beweismittel (du hast ${Vault.bm()})`,null]); }
+      return this.modal(c,acts); }
     const p=Player.printsOf(id), cur=Player.display(id);
     const acts=[[`Stufe ${lv}: ${Prog.bonusText(c,lv)}${nx?` · Stufe ${lv+1} ab ${nx} Exemplaren`:" · Maximum"}`,null],
       [`Exemplare: ${PRINTS.filter(x=>p[x.k]).map(x=>`${x.name} ×${p[x.k]}`).join(", ")}`,null]];
@@ -832,6 +838,10 @@ const UI = {
         else acts.push([`${word} +${t}/${BOOST_MAX}${t?` (${Prog.boostText(c,t)})`:""} – für +${t+1} ${ok?`fehlen ${k.coins-Player.coins} 🪙`:`fehlen ${k.copies-Math.max(0,spare)} doppelte Exemplare`}`,null]);
       } else acts.push([`${word} +${t}/${BOOST_MAX}: ${Prog.boostText(c,t)} (Maximum)`,null]);
     }
+    { const sp=Vault.spare(id);
+      if(sp>0){ acts.push([`🗄️ 1 Exemplar zerlegen (+${Vault.valueOf(id,1)} Beweismittel)`,()=>Vault.scrapOne(id,false),"ghost"]);
+        if(sp>1) acts.push([`🗄️ Alle ${sp} überzähligen zerlegen (+${Vault.valueOf(id,sp)})`,()=>Vault.scrapOne(id,true),"ghost"]); }
+      else if(Vault.craftable(c) && Vault.bm()>=Vault.cost(c)) acts.push([`🗄️ Weiteres Exemplar herstellen (${Vault.cost(c)} Beweismittel)`,()=>Vault.craft(id),"ghost"]); }
     // Anzeige wechseln: ein Knopf, der reihum durch die eigenen Druckstufen schaltet
     { const own=PRINTS.filter(x=>p[x.k]).map(x=>x.k);
       if(own.length>1){ const nk=own[(own.indexOf(cur)+1)%own.length];
@@ -3226,7 +3236,7 @@ const Account = {
 
   /* ---------- Cloud-Spielstand ---------- */
   docUrl(){ return `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users/${this.user.uid}`; },
-  snapshot(){ return {coins:Player.coins, owned:Player.owned, prints:Player.prints, show:Player.show, progress:Player.progress, prog:Player.prog, trophies:Player.trophies||[], boost:Player.boost, packs:Player.packs, quests:Player.quests, cosmetics:Player.cosmetics, clues:Player.clues, secret:Player.secret, decks:Deck.lists, deckSets:Deck.sets, deckActive:Deck.active, nick:Store.get("nick","")}; },
+  snapshot(){ return {coins:Player.coins, owned:Player.owned, prints:Player.prints, show:Player.show, progress:Player.progress, prog:Player.prog, trophies:Player.trophies||[], boost:Player.boost, packs:Player.packs, quests:Player.quests, cosmetics:Player.cosmetics, clues:Player.clues, secret:Player.secret, endgame:Player.endgame, decks:Deck.lists, deckSets:Deck.sets, deckActive:Deck.active, nick:Store.get("nick","")}; },
   /* Wie „groß“ ist ein Spielstand? (verschiedene Karten, Story-Fortschritt, Rang-XP) – zum Erkennen versehentlicher Überschreibungen */
   score(d){ if(!d) return 0; const cards=Object.keys(d.owned||{}).length, story=Object.values(d.progress||{}).reduce((a,b)=>a+(+b||0),0);
     const xp=Object.values(d.prog||{}).reduce((a,v)=>a+(+(v&&v.xp)||0),0); return cards*10+story*25+Math.floor(xp/200); },
@@ -3279,11 +3289,11 @@ const Account = {
   },
   async applyData(d){
     this.localBackup();                                     // Gerätestand vorher sichern
-    Player.coins=d.coins??Player.coins; Player.owned=d.owned||Player.owned; Player.progress=d.progress||Player.progress; Player.prog=d.prog||Player.prog; Player.trophies=d.trophies||Player.trophies||[]; Player.prints=d.prints||{}; Player.show=d.show||{}; Player.boost=d.boost||Player.boost||{}; Player.packs=d.packs||Player.packs; Player.quests=d.quests||Player.quests; Player.cosmetics=d.cosmetics||Player.cosmetics; Player.clues=d.clues||Player.clues; Player.secret=d.secret||Player.secret; setTimeout(()=>Cosmetic.apply(),0); Player.syncPrints();
+    Player.coins=d.coins??Player.coins; Player.owned=d.owned||Player.owned; Player.progress=d.progress||Player.progress; Player.prog=d.prog||Player.prog; Player.trophies=d.trophies||Player.trophies||[]; Player.prints=d.prints||{}; Player.show=d.show||{}; Player.boost=d.boost||Player.boost||{}; Player.packs=d.packs||Player.packs; Player.quests=d.quests||Player.quests; Player.cosmetics=d.cosmetics||Player.cosmetics; Player.clues=d.clues||Player.clues; Player.secret=d.secret||Player.secret; Player.endgame=d.endgame||Player.endgame; setTimeout(()=>Cosmetic.apply(),0); Player.syncPrints();
     if(d.deckSets){ Object.keys(FACTIONS).forEach(f=>{ if(Array.isArray(d.deckSets[f])) Deck.sets[f]=d.deckSets[f]; }); if(d.deckActive) Deck.active={...Deck.active,...d.deckActive}; Deck.prune(); }
     else if(d.decks){ Deck.lists=d.decks; Deck.prune(); }
     if(d.nick) Store.set("nick", d.nick);
-    Prog.data(); Store.set("player",{coins:Player.coins,owned:Player.owned,prints:Player.prints,show:Player.show,progress:Player.progress,prog:Player.prog,trophies:Player.trophies||[],boost:Player.boost,packs:Player.packs,quests:Player.quests,cosmetics:Player.cosmetics,clues:Player.clues,secret:Player.secret}); Deck.save();
+    Prog.data(); Store.set("player",{coins:Player.coins,owned:Player.owned,prints:Player.prints,show:Player.show,progress:Player.progress,prog:Player.prog,trophies:Player.trophies||[],boost:Player.boost,packs:Player.packs,quests:Player.quests,cosmetics:Player.cosmetics,clues:Player.clues,secret:Player.secret,endgame:Player.endgame}); Deck.save();
     UI.coins(); UI.badges(); this._ready=true;
   },
   /* nach jeder Änderung am Spielstand: verzögert hochladen */
