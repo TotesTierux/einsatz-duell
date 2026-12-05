@@ -527,11 +527,11 @@
   <div class="tabs" id="deckFaction"></div>
   <div class="tabs deckslots" id="deckSlots"></div>
   <div class="deckstats" id="deckStats"></div>
-  <div class="panel"><p class="muted" style="margin:0" id="deckInfo"></p>
-    <div class="row" style="margin-top:8px"><button class="small blue" onclick="Deck.auto()">🎲 Automatisch</button><button class="small red" onclick="Deck.clear()">Leeren</button></div>
-    <div class="row" style="margin-top:6px"><button class="small" onclick="Deck.rename()">✏️ Umbenennen</button><button class="small" onclick="Deck.create(true)">📄 Kopieren</button><button class="small ghost" onclick="Deck.remove()">🗑 Löschen</button></div></div>
-  <div class="filterbar"><input id="deckSearch" placeholder="Suchen…" oninput="Deck.render()">
-    <select id="deckFilter" onchange="Deck.render()"><option value="">Meine Karten</option><option value="in">Im Deck</option><option value="fusion">Fusionsdeck</option></select></div>
+  <div class="deckbar"><button class="small blue" onclick="Deck.auto()">🎲 Automatisch</button><button class="small ghost" onclick="Deck.menu()">⚙️ Deck-Optionen</button><button class="small ghost" onclick="Deck.help()" aria-label="Hilfe">❔</button></div>
+  <div class="tabs deckview" id="deckView"></div>
+  <div class="filterbar" id="deckTools"><input id="deckSearch" placeholder="Suchen…" oninput="Deck.render()">
+    <select id="deckFilter" onchange="Deck.render()"></select>
+    <select id="deckSort" onchange="Deck.render()" aria-label="Sortieren"><option value="lv">⇅ Stufe</option><option value="atk">⇅ ATK</option><option value="name">⇅ Name</option><option value="rar">⇅ Seltenheit</option><option value="new">⇅ Neueste</option></select></div>
   <div id="deckList" class="cardlist"></div>
 </section>
 

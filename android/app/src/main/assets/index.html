@@ -534,6 +534,39 @@ button.orange{background:var(--orange)}
 .vmiss span{font-size:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;cursor:pointer}
 .vmiss span.can{border-color:var(--green);box-shadow:0 0 6px rgba(61,220,132,.5)}
 .vmiss span i{font-style:normal;opacity:.75;margin-left:2px}
+/* ---------- Deck-Manager ---------- */
+.deckstats{flex-wrap:nowrap!important;justify-content:space-between}
+.deckstats .dks{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.dkcurve{display:flex;gap:6px;align-items:flex-end;flex:0 0 auto}
+.dkc{width:34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.dkc i{display:block;width:22px;background:var(--yellow);border:2px solid var(--ink);border-bottom:0;border-radius:4px 4px 0 0}
+.dkc b{font-size:12px;line-height:1.1}
+.dkc small{font-size:9px;line-height:1.2;white-space:nowrap;opacity:.85;border-top:2px solid rgba(255,255,255,.4);width:100%;text-align:center}
+.dktip{flex-basis:100%;font-size:12px;opacity:.85}
+.deckstats:has(.dktip){flex-wrap:wrap!important}
+.deckbar{display:flex;gap:6px;margin:6px 0 10px}
+.deckbar button:first-child{flex:1}
+.deckview span{font-size:14px;padding:7px 4px}
+#deckTools{flex-wrap:wrap}
+#deckTools input{min-width:0;flex:1 1 100%}
+#deckTools select{flex:1 1 0;min-width:0}
+.decklistc{display:flex;flex-direction:column;gap:6px}
+.dkh{margin:10px 0 2px;color:var(--yellow);font-family:var(--comic);letter-spacing:1px;font-size:18px}
+.dkh small{font-family:var(--body);font-size:13px;color:#ccc;letter-spacing:0}
+.dkrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:5px 6px;cursor:pointer}
+.dkart{position:relative;flex:0 0 46px;height:46px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.dkart img{width:100%;height:100%;object-fit:cover;display:block}
+.dkart .gem{position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
+.dkname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.dkname b{font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dkname small{font-size:11px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkn{font-family:var(--comic);font-size:20px;min-width:30px;text-align:center;letter-spacing:1px}
+.dkn small{font-size:12px;opacity:.6}
+.dkb{min-width:34px;padding:2px 0!important;font-size:18px!important;line-height:1.3}
+.dkb:disabled{opacity:.3;filter:grayscale(1)}
+.deckitem .dkctl{align-items:center}
+.deckitem.indeck .card{box-shadow:0 0 0 3px var(--yellow),4px 4px 0 var(--ink)}
+.dkempty{text-align:center}
 </style>
 </head>
 <body>
@@ -930,11 +963,11 @@ button.orange{background:var(--orange)}
   <div class="tabs" id="deckFaction"></div>
   <div class="tabs deckslots" id="deckSlots"></div>
   <div class="deckstats" id="deckStats"></div>
-  <div class="panel"><p class="muted" style="margin:0" id="deckInfo"></p>
-    <div class="row" style="margin-top:8px"><button class="small blue" onclick="Deck.auto()">🎲 Automatisch</button><button class="small red" onclick="Deck.clear()">Leeren</button></div>
-    <div class="row" style="margin-top:6px"><button class="small" onclick="Deck.rename()">✏️ Umbenennen</button><button class="small" onclick="Deck.create(true)">📄 Kopieren</button><button class="small ghost" onclick="Deck.remove()">🗑 Löschen</button></div></div>
-  <div class="filterbar"><input id="deckSearch" placeholder="Suchen…" oninput="Deck.render()">
-    <select id="deckFilter" onchange="Deck.render()"><option value="">Meine Karten</option><option value="in">Im Deck</option><option value="fusion">Fusionsdeck</option></select></div>
+  <div class="deckbar"><button class="small blue" onclick="Deck.auto()">🎲 Automatisch</button><button class="small ghost" onclick="Deck.menu()">⚙️ Deck-Optionen</button><button class="small ghost" onclick="Deck.help()" aria-label="Hilfe">❔</button></div>
+  <div class="tabs deckview" id="deckView"></div>
+  <div class="filterbar" id="deckTools"><input id="deckSearch" placeholder="Suchen…" oninput="Deck.render()">
+    <select id="deckFilter" onchange="Deck.render()"></select>
+    <select id="deckSort" onchange="Deck.render()" aria-label="Sortieren"><option value="lv">⇅ Stufe</option><option value="atk">⇅ ATK</option><option value="name">⇅ Name</option><option value="rar">⇅ Seltenheit</option><option value="new">⇅ Neueste</option></select></div>
   <div id="deckList" class="cardlist"></div>
 </section>
 
@@ -4486,7 +4519,7 @@ const Deck = {
   add(id){ if(this.list.length>=this.MAX) return toast("Deck ist voll (40)"); if(this.count(id)>=this.limit(id)) return toast(this.maxCopies(id)===1?"Celestial-Karten sind einzigartig: nur 1× pro Deck":Player.has(id)<3?"Du besitzt nicht mehr Kopien":"Max. 3 Kopien"); this.list.push(id); this.save(); this.render(); },
   sub(id){ const i=this.list.indexOf(id); if(i>=0){this.list.splice(i,1);this.save();this.render()} },
   clear(){ this.list=[]; this.save(); this.render(); },
-  auto(){ this.list=this.autoOwned(this.faction); this.save(); this.render(); toast("Deck automatisch gebaut"); },
+  auto(){ this.list=this.autoOwned(this.faction); this.view="deck"; this.save(); this.render(); toast("Deck automatisch gebaut"); },
   /* Bestes Deck aus der eigenen Sammlung */
   autoOwned(f){
     const pool=[]; DB.ofFaction(f).filter(c=>c.type!=="fusion").forEach(c=>{ for(let i=0;i<this.limit(c.id);i++) pool.push(c); });
@@ -4514,36 +4547,93 @@ const Deck = {
   },
   validFor(f){ const l=this.lists[f]; return l.length>=this.MIN && l.length<=this.MAX; },
   valid(){ return this.validFor(this.faction); },
+  /* ---------- Bildschirm ----------
+     Ansichten: "deck" = kompakte Liste des aktuellen Decks (nach Art gruppiert)
+                "add"  = eigene Karten zum Hinzufügen (filtern & sortieren)
+                "fus"  = Fusionsdeck (automatisch gefüllt, nur ansehen) */
+  view:null,
+  setView(v){ this.view=v; window.scrollTo(0,0); this.render(); },
+  help(){ UI.dialog(`ℹ️ So funktioniert dein Deck<br><small style="font-weight:400;text-align:left;display:block;margin-top:8px">
+    ⭐ markiert das Deck, das du ins Duell nimmst – tippe ein anderes an, um zu wechseln.<br>
+    • ${this.MIN}–${this.MAX} Karten, höchstens ${this.COPIES} Kopien pro Karte (nur so viele, wie du besitzt), Celestial-Karten 1×.<br>
+    • Das Fusionsdeck (max. ${this.FUSION_MAX}) wird automatisch aus deinen Fusionen gefüllt.<br>
+    • Karte antippen: Details, Training und Kriminaltechnik.</small>`,[["Alles klar",null,"green"]]); },
+  menu(){ const d=this.cur(), many=this.sets[this.faction].length>1;
+    UI.dialog(`⚙️ „${esc(d.name)}“`,[["✏️ Umbenennen",()=>this.rename(),"blue"],["📄 Kopieren",()=>this.create(true),"blue"],
+      ["🧹 Leeren",async()=>{ if(this.list.length && !await UI.ask(`Alle ${this.list.length} Karten aus „${d.name}“ entfernen?`)) return; this.clear(); },""],
+      ...(many?[["🗑 Löschen",()=>this.remove(),"red"]]:[]),["Abbrechen",null,"ghost"]]); },
+  sortFn(k){
+    const lv=c=>isChar(c)?c.level:0, tp=c=>({monster:0,fusion:0,spell:1,trap:2})[c.type];
+    return {lv:(a,b)=>tp(a)-tp(b)||lv(a)-lv(b)||b.atk-a.atk||a.name.localeCompare(b.name,"de"),
+            atk:(a,b)=>(isChar(b)?b.atk:-1)-(isChar(a)?a.atk:-1)||a.name.localeCompare(b.name,"de"),
+            name:(a,b)=>a.name.localeCompare(b.name,"de"),
+            rar:(a,b)=>RANK[b.rarity]-RANK[a.rarity]||a.name.localeCompare(b.name,"de"),
+            new:(a,b)=>(b.release||"").localeCompare(a.release||"")||a.name.localeCompare(b.name,"de")}[k]||((a,b)=>0); },
+  filterOpts(){ const f=this.faction, R=ROLES[f];
+    return [["","Alle Arten"],["char","👤 Charaktere"],["low","★1–4"],["high","★5 und mehr"],["spell","📜 Maßnahmen"],["trap","🪤 Reaktionen"],["out","Noch nicht im Deck"],["up","⬆ Verbesserbar"],
+      ...Object.entries(R).map(([k,[n,ic]])=>["r:"+k,`${ic} ${n}`])]; },
+  match(c,f){ if(!f) return true;
+    if(f==="char") return isChar(c); if(f==="low") return isChar(c)&&c.level<=4; if(f==="high") return isChar(c)&&c.level>=5;
+    if(f==="spell"||f==="trap") return c.type===f; if(f==="out") return !this.count(c.id); if(f==="up") return Prog.canBoost(c.id);
+    if(f.startsWith("r:")) return isChar(c)&&c.attr===f.slice(2); return true; },
+  rowHTML(c,n){
+    const e=EFFECTS[c.effect], sub=isChar(c)?`★${c.level} · ATK ${c.atk} · ${roleName(c.faction,c.attr)}`:`${c.law} · ${e?e.label:TYPES[c.type]}`;
+    return `<div class="dkrow" data-id="${c.id}"><span class="dkart" style="--c1:${c.art.c1};--c2:${c.art.c2}"><img src="${artSrc(c)}" alt="" loading="lazy"><i class="gem" style="background:${RARITY_GEM[c.rarity]||"#999"}"></i></span>
+      <span class="dkname"><b>${esc(c.name)}</b><small>${esc(sub)}</small></span>
+      ${c.type==="fusion"?`<span class="dkn">×${n}</span>`:`<button class="small red dkb" data-sub="${c.id}" aria-label="Eine entfernen">−</button><span class="dkn">${n}<small>/${this.limit(c.id)}</small></span><button class="small green dkb" data-add="${c.id}" ${n>=this.limit(c.id)||this.list.length>=this.MAX?"disabled":""} aria-label="Eine hinzufügen">＋</button>`}</div>`; },
   render(){
-    $("deckFaction").innerHTML=Object.keys(FACTIONS).map(f=>`<span data-f="${f}" class="${f===this.faction?"on":""}">${FACTIONS[f][1]} ${FACTIONS[f][0]} (${this.lists[f].length})</span>`).join("");
-    $("deckFaction").querySelectorAll("span").forEach(s=>s.onclick=()=>{this.faction=s.dataset.f;this.render()});
-    const a=this.sets[this.faction]; this.cur();
+    const F=this.faction;
+    $("deckFaction").innerHTML=Object.keys(FACTIONS).map(f=>`<span data-f="${f}" class="${f===F?"on":""}">${FACTIONS[f][1]} ${FACTIONS[f][0]} (${this.lists[f].length})</span>`).join("");
+    $("deckFaction").querySelectorAll("span").forEach(s=>s.onclick=()=>{ this.faction=s.dataset.f; this.view=null; $("deckFilter").value=""; this.render(); });
+    const a=this.sets[F]; this.cur();
     $("deckSlots").innerHTML=a.map((d,i)=>{ const ok=d.cards.length>=this.MIN&&d.cards.length<=this.MAX;
-      return `<span data-i="${i}" class="${i===this.active[this.faction]?"on":""}">${i===this.active[this.faction]?"⭐ ":""}${esc(d.name)} <small style="color:${ok?"var(--green)":"var(--red)"}">${d.cards.length}</small></span>`; }).join("")
+      return `<span data-i="${i}" class="${i===this.active[F]?"on":""}">${i===this.active[F]?"⭐ ":""}${esc(d.name)} <small style="color:${ok?"var(--green)":"var(--red)"}">${d.cards.length}</small></span>`; }).join("")
       + (a.length<this.SLOTS?`<span data-new="1">＋ Neu</span>`:"");
     $("deckSlots").querySelectorAll("[data-i]").forEach(s=>s.onclick=()=>this.select(s.dataset.i));
     $("deckSlots").querySelectorAll("[data-new]").forEach(s=>s.onclick=()=>this.create(false));
     $("deckCount").textContent=`${this.list.length}/${this.MAX}`;
-    { const L=this.list.map(id=>DB.byId(id)).filter(Boolean), n=t=>L.filter(c=>c.type===t).length, ok=this.valid();
-      const mon=n("monster"), hi=L.filter(c=>c.type==="monster"&&c.level>=5).length;
-      $("deckStats").innerHTML=`<b class="${ok?"ok":"bad"}">🃏 ${L.length}/${this.MAX}</b><span>👤 Monster <b>${mon}</b>${hi?` <small>(${hi}× ★5+)</small>`:""}</span><span>✨ Zauber <b>${n("spell")}</b></span><span>🪤 Fallen <b>${n("trap")}</b></span>${L.length<this.MIN?`<small class="bad">noch ${this.MIN-L.length} bis spielbereit</small>`:""}`; }
     $("deckCount").style.color = this.valid()?"var(--green)":"var(--red)";
-    const fd=this.fusionDeck(this.faction);
-    $("deckInfo").textContent=`⭐ = dieses Deck nimmst du ins Duell (antippen zum Wechseln). 20–40 Karten, max. 3 Kopien (nur so viele, wie du besitzt). Fusionsdeck: ${fd.length} Fusion(en) – wird automatisch aus deiner Sammlung gefüllt.`;
-    const q=$("deckSearch").value.toLowerCase(), f=$("deckFilter").value;
-    let list;
-    if(f==="fusion") list=DB.ofFaction(this.faction).filter(c=>c.type==="fusion"&&Player.has(c.id));
-    else list=DB.ofFaction(this.faction).filter(c=>c.type!=="fusion"&&Player.has(c.id)&&c.name.toLowerCase().includes(q)&&(!f||this.count(c.id)>0));
-    $("deckList").innerHTML=list.map(c=>{const n=this.count(c.id);
-      if(c.type==="fusion") return `<div class="deckitem"><span class="cnt" style="background:var(--purple)">${Math.min(3,Player.has(c.id))}</span>${cardHTML(Prog.upgraded(c),"",`data-id="${c.id}"`)}</div>`;
-      return `<div class="deckitem">${n?`<span class="cnt">${n}</span>`:""}${cardHTML(Prog.upgraded(c),"",`data-id="${c.id}"`)}
-      <div class="ctrl"><button class="red" data-sub="${c.id}">−</button><span class="muted" style="align-self:center">/${this.limit(c.id)}</span><button class="green" data-add="${c.id}">＋</button></div>
-      ${Prog.boostable(c)||Refine.next(Player.display(c.id))?`<button class="small ${Prog.canBoost(c.id)?"blue":"ghost"} dkup" data-up="${c.id}">⬆ Verbessern${Prog.canBoost(c.id)?" ✓":""}${Prog.boostOf(c.id)?` (+${Prog.boostOf(c.id)})`:""}</button>`:""}</div>`}).join("")
-      || `<p class="muted">${f==="fusion"?"Noch keine Fusionen – im Shop gibt es welche!":"Keine passenden Karten in deiner Sammlung."}</p>`;
-    $("deckList").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>this.add(b.dataset.add));
-    $("deckList").querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>this.sub(b.dataset.sub));
-    $("deckList").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>UI.cardInfo(b.dataset.up));
-    $("deckList").querySelectorAll(".card").forEach(el=>el.onclick=()=>UI.cardInfo(el.dataset.id));
+    // Kennzahlen + Stufenkurve
+    const L=this.list.map(id=>DB.byId(id)).filter(Boolean), ch=L.filter(isChar), ok=this.valid();
+    const low=ch.filter(c=>c.level<=4).length, mid=ch.filter(c=>c.level>=5&&c.level<=6).length, hi=ch.filter(c=>c.level>=7).length;
+    const nSp=L.filter(c=>c.type==="spell").length, nTr=L.filter(c=>c.type==="trap").length, mx=Math.max(1,low,mid,hi);
+    const bar=(n,l)=>`<span class="dkc"><b>${n}</b><i style="height:${Math.max(2,Math.round(n/mx*22))}px"></i><small>${l}</small></span>`;
+    let tip=""; if(L.length<this.MIN) tip=`noch ${this.MIN-L.length} Karten bis spielbereit`; else if(ch.length<L.length*.4) tip="wenig Charaktere – du stehst oft ohne Verteidiger da"; else if(low<ch.length*.5) tip="viele hohe Stufen – schwer früh auszuspielen";
+    $("deckStats").innerHTML=`<div class="dks"><b class="${ok?"ok":"bad"}">🃏 ${L.length}/${this.MAX}</b><span>👤 <b>${ch.length}</b></span><span>📜 <b>${nSp}</b></span><span>🪤 <b>${nTr}</b></span></div>
+      <div class="dkcurve" title="Stufen der Charaktere">${bar(low,"★1–4")}${bar(mid,"★5–6")}${bar(hi,"★7+")}</div>${tip?`<small class="dktip ${L.length<this.MIN?"bad":""}">${tip}</small>`:""}`;
+    // Ansicht
+    const fd=this.fusionDeck(F); if(!this.view) this.view=this.list.length?"deck":"add";
+    const V=this.view;
+    $("deckView").innerHTML=[["deck",`📋 Im Deck (${this.list.length})`],["add","＋ Karten"],["fus",`🧩 Fusionen (${fd.length})`]].map(([k,l])=>`<span data-v="${k}" class="${k===V?"on":""}">${l}</span>`).join("");
+    $("deckView").querySelectorAll("[data-v]").forEach(s=>s.onclick=()=>this.setView(s.dataset.v));
+    const fsel=$("deckFilter"), fv=fsel.value, opts=this.filterOpts();
+    fsel.innerHTML=opts.map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); fsel.value=opts.some(o=>o[0]===fv)?fv:"";
+    $("deckTools").style.display=V==="fus"?"none":"";
+    const q=$("deckSearch").value.toLowerCase().trim(), flt=fsel.value, srt=this.sortFn($("deckSort").value);
+    const el=$("deckList");
+    if(V==="deck"){
+      el.className="decklistc";
+      const ids=[...new Set(this.list)].map(id=>DB.byId(id)).filter(c=>c&&c.name.toLowerCase().includes(q)&&this.match(c,flt)).sort(srt);
+      const grp=[["👤 Charaktere",ids.filter(isChar)],["📜 Maßnahmen",ids.filter(c=>c.type==="spell")],["🪤 Reaktionen",ids.filter(c=>c.type==="trap")]];
+      el.innerHTML = !this.list.length ? `<div class="panel dkempty">Dieses Deck ist noch leer.<div class="row" style="margin-top:8px;justify-content:center"><button class="small green" onclick="Deck.setView('add')">＋ Karten hinzufügen</button><button class="small blue" onclick="Deck.auto()">🎲 Automatisch</button></div></div>`
+        : grp.filter(g=>g[1].length).map(([t,cs])=>`<h4 class="dkh">${t} <small>${cs.reduce((s,c)=>s+this.count(c.id),0)}</small></h4>${cs.map(c=>this.rowHTML(c,this.count(c.id))).join("")}`).join("") || `<p class="muted">Keine passenden Karten im Deck.</p>`;
+    } else if(V==="fus"){
+      el.className="decklistc";
+      const cs=[...new Set(fd)].map(id=>DB.byId(id)).filter(Boolean).sort(this.sortFn("lv"));
+      el.innerHTML=`<p class="muted" style="font-size:13px">Fusionen kommen automatisch ins Fusionsdeck (max. ${this.FUSION_MAX}). Du rufst sie im Duell mit einer Fusions-Karte aus deinen Materialien herbei.</p>`
+        + (cs.map(c=>this.rowHTML(c,fd.filter(x=>x===c.id).length)).join("") || `<p class="muted">Noch keine Fusionen – im Shop gibt es die Fusions-Akte!</p>`);
+    } else {
+      el.className="cardlist";
+      const list=DB.ofFaction(F).filter(c=>c.type!=="fusion"&&Player.has(c.id)&&c.name.toLowerCase().includes(q)&&this.match(c,flt)).sort(srt);
+      el.innerHTML=list.map(c=>{ const n=this.count(c.id), lim=this.limit(c.id), full=n>=lim;
+        return `<div class="deckitem ownwrap ${n?"indeck":""}">${Prog.canBoost(c.id)?`<span class="upg" title="Kann trainiert werden">⬆</span>`:""}${isNewCard(c)?`<span class="newbadge">NEU</span>`:""}${cardHTML(Prog.upgraded(c),"",`data-id="${c.id}"`)}
+          <div class="ctrl dkctl"><button class="small red dkb" data-sub="${c.id}" ${n?"":"disabled"} aria-label="Eine entfernen">−</button><span class="dkn">${n}<small>/${lim}</small></span><button class="small green dkb" data-add="${c.id}" ${full||this.list.length>=this.MAX?"disabled":""} aria-label="Eine hinzufügen">＋</button></div></div>`; }).join("")
+        || `<p class="muted">Keine passenden Karten in deiner Sammlung.</p>`;
+    }
+    el.querySelectorAll("[data-add]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); this.add(b.dataset.add); });
+    el.querySelectorAll("[data-sub]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); this.sub(b.dataset.sub); });
+    el.querySelectorAll(".dkrow").forEach(r=>r.onclick=()=>UI.cardInfo(r.dataset.id));
+    el.querySelectorAll(".card").forEach(c=>c.onclick=()=>UI.cardInfo(c.dataset.id));
   },
 };
 

@@ -203,3 +203,36 @@ button.orange{background:var(--orange)}
 .vmiss span{font-size:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;cursor:pointer}
 .vmiss span.can{border-color:var(--green);box-shadow:0 0 6px rgba(61,220,132,.5)}
 .vmiss span i{font-style:normal;opacity:.75;margin-left:2px}
+/* ---------- Deck-Manager ---------- */
+.deckstats{flex-wrap:nowrap!important;justify-content:space-between}
+.deckstats .dks{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.dkcurve{display:flex;gap:6px;align-items:flex-end;flex:0 0 auto}
+.dkc{width:34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.dkc i{display:block;width:22px;background:var(--yellow);border:2px solid var(--ink);border-bottom:0;border-radius:4px 4px 0 0}
+.dkc b{font-size:12px;line-height:1.1}
+.dkc small{font-size:9px;line-height:1.2;white-space:nowrap;opacity:.85;border-top:2px solid rgba(255,255,255,.4);width:100%;text-align:center}
+.dktip{flex-basis:100%;font-size:12px;opacity:.85}
+.deckstats:has(.dktip){flex-wrap:wrap!important}
+.deckbar{display:flex;gap:6px;margin:6px 0 10px}
+.deckbar button:first-child{flex:1}
+.deckview span{font-size:14px;padding:7px 4px}
+#deckTools{flex-wrap:wrap}
+#deckTools input{min-width:0;flex:1 1 100%}
+#deckTools select{flex:1 1 0;min-width:0}
+.decklistc{display:flex;flex-direction:column;gap:6px}
+.dkh{margin:10px 0 2px;color:var(--yellow);font-family:var(--comic);letter-spacing:1px;font-size:18px}
+.dkh small{font-family:var(--body);font-size:13px;color:#ccc;letter-spacing:0}
+.dkrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:5px 6px;cursor:pointer}
+.dkart{position:relative;flex:0 0 46px;height:46px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.dkart img{width:100%;height:100%;object-fit:cover;display:block}
+.dkart .gem{position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
+.dkname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.dkname b{font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dkname small{font-size:11px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkn{font-family:var(--comic);font-size:20px;min-width:30px;text-align:center;letter-spacing:1px}
+.dkn small{font-size:12px;opacity:.6}
+.dkb{min-width:34px;padding:2px 0!important;font-size:18px!important;line-height:1.3}
+.dkb:disabled{opacity:.3;filter:grayscale(1)}
+.deckitem .dkctl{align-items:center}
+.deckitem.indeck .card{box-shadow:0 0 0 3px var(--yellow),4px 4px 0 var(--ink)}
+.dkempty{text-align:center}
