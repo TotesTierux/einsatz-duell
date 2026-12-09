@@ -350,6 +350,21 @@ v623|Falscher Paketbote Knut|betrug|4|1300|1400|R|lifelink|0|📬
 v624|Gefälschte Paketbenachrichtigung|spell|Trick||N|search_monster|0|📨
 v625|Geschenkpapier-Tarnung|trap|Trick||R|trap_freeze|500|🎁
 """),
+ ("2026-12-28", """
+p626|Böllerkontrolle Oberkommissar Funke|streife|4|1500|1500|N|summon_weaken|300|🧨
+p627|Glatteis-Streife Hauptmeister Frost|verkehr|3|1100|1400|N|summon_heal|300|🧊
+p628|Sprengstoffspürhündin Wunderkerze|hunde|4|1600|1100|R|summon_destroy_st|0|🎇
+""", """
+p629|Sicherstellung illegaler Böller|spell|SOG|SOG|N|weaken|700|💥
+p630|Böllerverbotszone|trap|SOG|SOG|R|trap_freeze|500|🚫
+""", """
+v626|Polenböller-Schmuggler Knallmann|hehler|4|1500|1300|N|summon_burn|300|🧨
+v627|Gutschein-Betrüger Umtausch-Uwe|betrug|3|1100|1200|N|summon_draw|1|🎟️
+v628|Raketen-Rowdy Rocco|bande|4|1700|1000|R|summon_destroy_st|0|🚀
+""", """
+v629|Knallfrosch-Falle|trap|Trick||N|trap_ambush|0|🐸
+v630|Rauchschwaden-Ablenkung|spell|Trick||N|extra_attack|0|🌫️
+"""),
 ]
 
 # Feinabstimmung nach der Balance-Simulation (überschreibt Werte einzelner Karten)
