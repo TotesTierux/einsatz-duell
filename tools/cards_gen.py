@@ -365,6 +365,21 @@ v628|Raketen-Rowdy Rocco|bande|4|1700|1000|R|summon_destroy_st|0|🚀
 v629|Knallfrosch-Falle|trap|Trick||N|trap_ambush|0|🐸
 v630|Rauchschwaden-Ablenkung|spell|Trick||N|extra_attack|0|🌫️
 """),
+ ("2027-01-04", """
+p631|Dreikönigs-Streife Kaspar|streife|3|1200|1300|N|summon_heal|300|👑
+p632|Schneeketten-Kontrolleur Ketterer|verkehr|4|1500|1400|N|summon_weaken|300|⛓️
+p633|Fitness-Fahnderin Vorsatz-Vera|kripo|4|1600|1300|R|summon_draw|1|🏋️
+""", """
+p634|Sternsinger-Geleitschutz|spell|SOG|SOG|N|heal_per_monster|400|⭐
+p635|Streusalz-Sperre|trap|SOG|SOG|R|trap_freeze|500|🧂
+""", """
+v631|Falscher Sternsinger Melchior|betrug|3|1100|1200|N|summon_draw|1|🌟
+v632|Umtausch-Schwindler Retouren-Rudi|betrug|4|1400|1300|R|hand_burn|100|🔁
+v633|Schlittenräuber Kufen-Kalle|raub|4|1500|1000|N|pierce|0|🛷
+""", """
+v634|Glatteis-Spur|trap|Trick||N|trap_ambush|0|🧊
+v635|Vorsatz gebrochen|spell|Trick||N|extra_attack|0|🍩
+"""),
 ]
 
 # Feinabstimmung nach der Balance-Simulation (überschreibt Werte einzelner Karten)
